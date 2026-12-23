@@ -64,8 +64,11 @@ nobody reads.
 
 The bits `b9` to `b23` are temporary, but on a quantum computer they cannot be thrown
 away. A leftover value is entangled with the input, and different inputs then no longer
-interfere, which is what amplitude estimation relies on. So every temporary must return to
-`|0>`. The two backends do this in different ways.
+interfere in the steps that follow. So every temporary returns to `|0>`, and the circuit can
+be used inside any algorithm. Some algorithms would not need this: amplitude estimation
+runs the oracle backwards in every step, which also removes what the oracle left behind.
+
+The two backends clean up in different ways.
 
 ## 3. The kickmix circuit
 

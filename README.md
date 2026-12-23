@@ -50,8 +50,8 @@ them into the circuit. undoket is a way to write the oracle itself.
 
 - **You write arithmetic, not gates.** Sums, products, comparisons, `if` and function
   calls. No qubit numbers and no carry bits.
-- **Temporary qubits are cleaned up for you.** Forgotten temporaries ruin interference,
-  and undoing them by hand is where most mistakes happen.
+- **Temporary qubits are cleaned up for you.** Leftover temporaries can ruin the
+  interference that a larger algorithm relies on, and you do not have to undo them by hand.
 - **The cost is visible while you write.** `undoket cost` shows qubits and Toffoli gates for
   every source line, with the cleanup included, so you can see which line to change.
 - **One source, two targets.** A circuit for fault-tolerant cost estimates, and a compact

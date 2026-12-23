@@ -1,0 +1,94 @@
+name: ci
+
+# Lint and the whole test suite on every pull request and every push to main.
+# release.yml reuses this workflow, so the same suite gates every release.
+#
+# The `package` job builds the wheel and the sdist, checks their metadata, and
+# runs the installed command from a clean virtual environment.
+on:
+  pull_request: {}
+  push:
+    branches: [main]
+  workflow_call: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  # github.workflow is the caller's name under workflow_call, so a release never
+  # shares a group with the plain ci run.
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13", "3.14"]
+
+    steps:
+      - name: Check-out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884  # v10.3.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: "**/uv.lock"
+
+      - name: Install dependencies (locked)
+        # --locked, not --frozen: a lock that no longer matches pyproject.toml
+        # fails the run.
+        run: uv sync --locked --python "${{ matrix.python-version }}"
+
+      - name: Lint
+        run: |
+          uv run ruff check --no-cache .
+          uv run ruff format --no-cache --check .
+
+      - name: Tests
+        run: uv run pytest
+
+      - name: Example
+        run: uv run python examples/portfolio_tail.py
+
+  package:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check-out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884  # v10.3.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: "**/uv.lock"
+
+      - name: Build the wheel and sdist
+        run: uv build
+
+      - name: Check the distribution metadata
+        run: uvx twine check --strict dist/*
+
+      - name: Run the installed command in a clean environment
+        run: |
+          uv venv --python 3.12 "$RUNNER_TEMP/smoke"
+          uv pip install --python "$RUNNER_TEMP/smoke/bin/python" dist/*.whl
+          cp examples/portfolio_tail.undo "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP"
+          smoke/bin/undoket cost portfolio_tail.undo
+          smoke/bin/undoket build portfolio_tail.undo --target kickmix -o tail.kmx
+          test -s tail.kmx

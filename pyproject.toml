@@ -1,0 +1,82 @@
+[project]
+name = "undoket"
+version = "0.0.1"
+description = "A small experimental language for reversible computing: write an ordinary function, get a quantum circuit and its cost line by line."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [
+    { name = "EigenOrbit", email = "info@eigenorbit.com" }
+]
+requires-python = ">=3.12,<3.15"
+keywords = [
+    "quantum computing",
+    "reversible computing",
+    "quantum oracle",
+    "uncomputation",
+    "resource estimation",
+    "compiler",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Topic :: Software Development :: Compilers",
+]
+dependencies = [
+    "kickmix>=1.0,<2",
+]
+
+[project.optional-dependencies]
+eigenkit = ["eigenkit>=1.4,<2"]
+
+[project.scripts]
+undoket = "undoket.cli:main"
+
+[project.urls]
+Homepage = "https://eigenorbit.com"
+Repository = "https://github.com/eigenorbit/undoket"
+Issues = "https://github.com/eigenorbit/undoket/issues"
+
+[dependency-groups]
+dev = [
+    "eigenkit>=1.4,<2",
+    "numpy>=2.4,<3",
+    "pytest>=9",
+    "ruff",
+]
+
+[build-system]
+# 1.27 is the first hatchling that reads the PEP 639 `license` expression.
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 90
+src = ["src", "tests"]
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["B", "C90", "E", "F", "W", "I"]
+ignore = ["E203", "E501", "E722", "E731", "B905", "C901"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 12
+
+[tool.ruff.lint.isort]
+known-first-party = ["undoket"]
+lines-after-imports = 2
+
+[tool.ruff.lint.per-file-ignores]
+"**/__init__.py" = ["F401"]

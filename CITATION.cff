@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+title: undoket
+message: If you use undoket in your research, please cite it as below.
+type: software
+authors:
+  - name: EigenOrbit
+    email: info@eigenorbit.com
+    website: "https://eigenorbit.com"
+repository-code: "https://github.com/eigenorbit/undoket"
+abstract: >-
+  undoket is a small experimental language for reversible computing. It compiles an
+  ordinary function on fixed-width numbers to a quantum circuit, uncomputes the
+  temporary values, and reports the qubits and Toffoli gates of every source line.
+keywords:
+  - quantum computing
+  - reversible computing
+  - uncomputation
+  - resource estimation
+license: Apache-2.0

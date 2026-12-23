@@ -1,0 +1,11 @@
+// Does a portfolio of three assets lose LIMIT or more?
+// x1, x2 and x3 are the losses of one unit of each asset, in 8 levels.
+const LIMIT: u6 = 28;
+
+fn loss(x1: u3, x2: u3, x3: u3) -> u6 {
+    3 * (x1 as u6) + 2 * (x2 as u6) + (x3 as u6)
+}
+
+fn tail(x1: u3, x2: u3, x3: u3) -> bit {
+    loss(x1, x2, x3) >= LIMIT
+}
